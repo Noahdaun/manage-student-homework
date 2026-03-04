@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>스피킹짐 학생 관리</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'Malgun Gothic','맑은 고딕',sans-serif;
+  font-size:12px;
+  background:#e8eaf0;
+  min-height:100vh;
+}
+
+/* ══════════════════════════════
+   상단 헤더
+══════════════════════════════ */
+.top-header {
+  background:#1a237e;
+  color:white;
+  padding:14px 24px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  box-shadow:0 2px 8px rgba(0,0,0,0.3);
+}
+.top-header h1 { font-size:20px; letter-spacing:1px; }
+.top-header .header-btns { display:flex; gap:8px; }
+.hbtn {
+  padding:6px 14px; border:none; border-radius:4px;
+  cursor:pointer; font-size:12px; font-weight:bold;
+}
+.hbtn-save  { background:#43a047; color:white; }
+.hbtn-load  { background:#fb8c00; color:white; }
+.hbtn-print { background:#546e7a; color:white; }
+
+/* ══════════════════════════════
+   과정 탭 (1단계)
+══════════════════════════════ */
+.course-tab-bar {
+  background:#283593;
+  padding:0 24px;
+  display:flex;
+  align-items:flex-end;
+  gap:4px;
+  flex-wrap:wrap;
+}
+.course-tab {
+  padding:10px 20px;
+  background:#3949ab;
+  color:#c5cae9;
+  border:none;
+  border-radius:6px 6px 0 0;
+  cursor:pointer;
+  font-size:13px;
+  font-weight:bold;
+  transition:background 0.15s;
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.course-tab:hover { background:#5c6bc0; }
+.course-tab.active { background:white; color:#1a237e; }
+.course-tab .badge {
+  background:#e53935;
+  color:white;
+  border-radius:10px;
+  padding:1px 7px;
+  font-size:10px;
+}
+.course-tab.active .badge { background:#1a237e; color:white; }
+.add-course-btn {
+  padding:8px 14px;
+  background:transparent;
+  color:#9fa8da;
+  border:2px dashed #5c6bc0;
+  border-radius:6px 6px 0 0;
+  cursor:pointer;
+  font-size:18px;
+  line-height:1;
+}
+.add-course-btn:hover { color:white; border-color:#9fa8da; }
+
+/* ══════════════════════════════
+   메인 콘텐츠 영역
+══════════════════════════════ */
+.main-area {
+  display:flex;
+  gap:0;
+  min-height:calc(100vh - 100px);
+}
+
+/* 학생 사이드바 (2단계) */
+.student-sidebar {
+  width:180px;
+  background:#fff;
+  border-right:2px solid #c5cae9;
+  padding:12px 0;
+  flex-shrink:0;
+}
+.sidebar-title {
+  font-size:11px;
+  font-weight:bold;
+  color:#7986cb;
+  padding:0 14px 8px;
+  text-transform:uppercase;
+  letter-spacing:1px;
+  border-bottom:1px solid #e8eaf6;
+  margin-bottom:6px;
+}
+.student-btn {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  width:100%;
+  padding:10px 14px;
+  background:none;
+  border:none;
+  text-align:left;
+  cursor:pointer;
+  font-size:13px;
+  color:#37474f;
+  border-left:3px solid transparent;
+  transition:all 0.12s;
+}
+.student-btn:hover { background:#e8eaf6; }
+.student-btn.active {
+  background:#e8eaf6;
+  border-left:3px solid #3949ab;
+  color:#1a237e;
+  font-weight:bold;
+}
+.student-btn .del-s {
+  opacity:0;
+  color:#e53935;
+  font-size:14px;
+  font-weight:bold;
+  line-height:1;
+  padding:0 2px;
+}
+.student-btn:hover .del-s { opacity:1; }
+.add-student-btn {
+  margin:8px 14px 0;
+  padding:8px;
+  width:calc(100% - 28px);
+  background:#e8eaf6;
+  border:2px dashed #9fa8da;
+  border-radius:6px;
+  cursor:pointer;
+  font-size:12px;
+  color:#5c6bc0;
+  font-weight:bold;
+}
+.add-student-btn:hover { background:#c5cae9; }
+
+/* 프로필 패널 */
+.profile-panel {
+  flex:1;
+  padding:20px;
+  overflow-y:auto;
+}
+.empty-state {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  height:400px;
+  color:#9e9e9e;
+  font-size:15px;
+  gap:10px;
+}
+.empty-state .icon { font-size:48px; }
+
+/* ══════════════════════════════
+   프로필 카드
+══════════════════════════════ */
+.page {
+  background:white;
+  width:100%;
+  max-width:920px;
+  margin:0 auto;
+  padding:20px;
+  box-shadow:0 2px 10px rgba(0,0,0,0.12);
+  border-radius:4px;
+}
+.section-title {
+  text-align:center;
+  font-size:20px;
+  font-weight:bold;
+  border:2px solid black;
+  padding:6px;
+  margin-bottom:8px;
+}
+.profile-table {
+  width:100%;
+  border-collapse:collapse;
+  margin-bottom:14px;
+  table-layout:fixed;
+}
+.profile-table td {
+  border:1px solid black;
+  padding:3px 6px;
+  text-align:center;
+  vertical-align:middle;
+  height:55px;
+  overflow:hidden;
+}
+.photo-cell {
+  width:240px;
+  height:220px;
+  border:1px solid black;
+  text-align:center;
+  vertical-align:middle;
+  cursor:pointer;
+  position:relative;
+  overflow:hidden;
+  padding:0 !important;
+}
+.photo-cell img {
+  width:100%;height:100%;object-fit:cover;
+  position:absolute;top:0;left:0;
+}
+.photo-cell input[type="file"] {
+  position:absolute;top:0;left:0;width:100%;height:100%;
+  opacity:0;cursor:pointer;z-index:2;
+}
+.photo-placeholder { font-size:11px;color:#aaa;line-height:1.8;pointer-events:none; }
+.label-cell { background:#d9d9d9;font-weight:bold;width:60px;font-size:13px; }
+.sub-label-cell { background:#e8e8e8;width:60px;font-size:13px; }
+.editable {
+  outline:none;width:100%;border:none;
+  background:transparent;text-align:center;
+  font-family:inherit;font-size:14px;
+}
+
+/* 달성 퍼센트 */
+.percent-section { margin-bottom:12px; }
+.percent-title {
+  text-align:center;font-size:18px;font-weight:bold;
+  border:2px solid black;padding:5px;margin-bottom:6px;
+}
+.controls-bar {
+  display:flex;align-items:center;gap:10px;
+  margin-bottom:5px;font-size:11px;
+}
+.controls-bar select { font-size:11px;padding:2px 4px; }
+.percent-bar-table { width:100%;border-collapse:collapse;table-layout:fixed; }
+.percent-bar-table td {
+  border:1px solid black;text-align:center;
+  font-size:11px;padding:0;width:calc(100%/31);
+}
+.percent-bar-table .num-row td { background:#f5f5f5;height:20px; }
+.percent-bar-table .color-row td { height:18px;cursor:pointer; }
+.percent-bar-table .num-row td.pct-red { color:#cc0000;font-weight:bold; }
+.day-attended { background:#ffff00 !important; }
+.day-today    { background:#00b050 !important; }
+.day-inactive { background:#e0e0e0 !important;cursor:default !important; }
+
+/* 주차 테이블 */
+.week-section { margin-bottom:8px; }
+.week-table { width:100%;border-collapse:collapse;table-layout:fixed; }
+.week-table td {
+  border:1px solid black;padding:3px 4px;
+  text-align:center;vertical-align:middle;
+  height:26px;overflow:hidden;
+}
+.week-label {
+  background:#d9d9d9;font-weight:bold;
+  writing-mode:vertical-lr;text-orientation:upright;
+  width:28px;font-size:13px;letter-spacing:2px;
+}
+.row-label { background:#f0f0f0;font-weight:bold;width:72px;font-size:12px; }
+.day-header { background:#d9d9d9;font-weight:bold;font-size:12px; }
+.day-header .dn { display:block; }
+.day-header .dd { display:block;font-size:11px;font-weight:normal;color:#444; }
+.day-header.red-day .dn,
+.day-header.red-day .dd { color:#cc0000; }
+.attend-cell { cursor:pointer; }
+.attend-cell.att-yes { background:#ffff00; }
+.cert-cell { cursor:pointer; }
+.cert-cell.cert-yes { background:#ffff00; }
+.no-class { background:#ececec !important;cursor:default !important; }
+.topic-input {
+  width:100%;border:none;outline:none;
+  background:transparent;text-align:center;
+  font-family:inherit;font-size:12px;
+}
+.topic-input:disabled { color:#ccc; }
+
+/* 과정 삭제 모달 */
+.modal-overlay {
+  display:none;
+  position:fixed;inset:0;
+  background:rgba(0,0,0,0.5);
+  z-index:1000;
+  align-items:center;justify-content:center;
+}
+.modal-overlay.show { display:flex; }
+.modal {
+  background:white;
+  border-radius:8px;
+  padding:24px;
+  width:340px;
+  box-shadow:0 8px 32px rgba(0,0,0,0.3);
+}
+.modal h3 { margin-bottom:12px;font-size:15px; }
+.modal input {
+  width:100%;border:1px solid #ccc;border-radius:4px;
+  padding:8px;font-size:13px;margin-bottom:12px;
+  font-family:inherit;
+}
+.modal-btns { display:flex;gap:8px;justify-content:flex-end; }
+.mbtn {
+  padding:7px 18px;border:none;border-radius:4px;
+  cursor:pointer;font-size:13px;font-weight:bold;
+}
+.mbtn-ok  { background:#3949ab;color:white; }
+.mbtn-del { background:#e53935;color:white; }
+.mbtn-cancel { background:#e0e0e0;color:#333; }
+
+/* ══════════════════════════════
+   토픽 라이브러리 패널
+══════════════════════════════ */
+.topic-library {
+  width:200px;
+  background:#fffde7;
+  border-right:2px solid #fff176;
+  padding:12px 10px;
+  flex-shrink:0;
+  overflow-y:auto;
+}
+.lib-title {
+  font-size:12px;
+  font-weight:bold;
+  color:#f57f17;
+  padding-bottom:8px;
+  border-bottom:2px solid #fff176;
+  margin-bottom:8px;
+  text-align:center;
+}
+.lib-desc {
+  font-size:10px;
+  color:#999;
+  text-align:center;
+  margin-bottom:10px;
+  line-height:1.5;
+}
+.lib-row {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin-bottom:5px;
+}
+.lib-num {
+  width:22px;
+  height:22px;
+  background:#fbc02d;
+  color:white;
+  border-radius:50%;
+  font-size:11px;
+  font-weight:bold;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+}
+.lib-input {
+  flex:1;
+  border:1px solid #ffe082;
+  border-radius:4px;
+  padding:4px 6px;
+  font-size:11px;
+  font-family:inherit;
+  background:white;
+  outline:none;
+}
+.lib-input:focus { border-color:#fbc02d; background:#fffde7; }
+.lib-hint {
+  font-size:10px;
+  color:#aaa;
+  text-align:center;
+  margin-top:8px;
+  padding-top:8px;
+  border-top:1px solid #fff176;
+  line-height:1.6;
+}
+.lib-month-tabs {
+  display:flex;
+  flex-wrap:wrap;
+  gap:3px;
+  margin-bottom:8px;
+}
+.lib-tab {
+  padding:3px 6px;
+  font-size:10px;
+  border:1px solid #ffe082;
+  border-radius:3px;
+  background:white;
+  cursor:pointer;
+  color:#888;
+  font-family:inherit;
+  font-weight:bold;
+}
+.lib-tab:hover { background:#fff9c4; color:#f57f17; }
+.lib-tab-active { background:#fbc02d !important; color:white !important; border-color:#fbc02d !important; }
+.lib-dot { color:#e53935; font-size:7px; vertical-align:super; }
+.lib-rows-inner { }
+
+/* 저장 로그 패널 */
+.savelog-panel {
+  width:180px;
+  background:#fff;
+  border-right:2px solid #e8eaf6;
+  padding:12px 10px;
+  flex-shrink:0;
+  overflow-y:auto;
+}
+.savelog-title {
+  font-size:11px;
+  font-weight:bold;
+  color:#7986cb;
+  padding-bottom:8px;
+  border-bottom:1px solid #e8eaf6;
+  margin-bottom:8px;
+  text-align:center;
+}
+.log-row {
+  display:flex;
+  flex-direction:column;
+  gap:1px;
+  margin-bottom:8px;
+  padding-bottom:8px;
+  border-bottom:1px dashed #e8eaf6;
+}
+.log-time { font-size:10px; color:#888; }
+.log-act { font-size:11px; font-weight:bold; }
+.log-save { color:#43a047; }
+.log-load { color:#1e88e5; }
+
+/* 토스트 */
+.toast {
+  position:fixed;
+  bottom:30px;
+  left:50%;
+  transform:translateX(-50%) translateY(20px);
+  background:#323232;
+  color:white;
+  padding:12px 24px;
+  border-radius:24px;
+  font-size:13px;
+  font-weight:bold;
+  opacity:0;
+  transition:all 0.3s ease;
+  pointer-events:none;
+  z-index:9999;
+  white-space:nowrap;
+}
+.toast.show {
+  opacity:1;
+  transform:translateX(-50%) translateY(0);
+}
+
+/* FS API 미지원 안내 */
+.fs-notice {
+  font-size:10px;
+  color:#fb8c00;
+  text-align:center;
+  padding:4px 8px;
+  background:#fff8e1;
+  border-radius:4px;
+  margin-top:4px;
+}
+
+@media print {
+  .top-header,.course-tab-bar,.student-sidebar,.topic-library,.modal-overlay { display:none !important; }
+  .main-area { display:block; }
+  .profile-panel { padding:0; }
+  .page { box-shadow:none; }
+}
+</style>
+</head>
+<body>
+
+<!-- 헤더 -->
+<div class="top-header">
+  <div style="display:flex;flex-direction:column;gap:2px;">
+    <h1>🎙️ 스피킹짐 학생 관리 <span id="file-status" style="font-size:12px;font-weight:normal;color:#9fa8da;margin-left:12px;"></span></h1>
+    <span id="autosave-status" style="font-size:11px;color:#7986cb;"></span>
+  </div>
+  <div class="header-btns" style="flex-direction:column;align-items:flex-end;gap:6px;">
+    <div style="display:flex;gap:8px;">
+      <button class="hbtn hbtn-save"  onclick="saveAll()">💾 파일 저장</button>
+      <button class="hbtn hbtn-load"  onclick="loadAll()">📂 불러오기</button>
+      <button class="hbtn hbtn-print" onclick="window.print()">🖨️ 인쇄</button>
+    </div>
+    <button onclick="clearAutoSave()" style="font-size:10px;background:transparent;border:1px solid #5c6bc0;color:#9fa8da;padding:3px 10px;border-radius:3px;cursor:pointer;">🗑️ 자동저장 초기화</button>
+  </div>
+</div>
+
+<!-- 과정 탭 -->
+<div class="course-tab-bar" id="course-tab-bar">
+  <!-- JS로 렌더 -->
+  <button class="add-course-btn" onclick="openAddCourse()" title="과정 추가">＋</button>
+</div>
+
+<!-- 메인 -->
+<div class="main-area">
+  <div class="student-sidebar" id="student-sidebar">
+    <div class="sidebar-title">학생 목록</div>
+    <!-- JS로 렌더 -->
+  </div>
+
+  <!-- 저장 로그 패널 -->
+  <div class="savelog-panel" id="savelog-panel">
+    <div class="savelog-title">🕐 저장 로그</div>
+    <div id="save-log"><span style="color:#aaa;font-size:11px;">저장 기록 없음</span></div>
+  </div>
+
+  <!-- 토픽 라이브러리 -->
+  <div class="topic-library" id="topic-library">
+    <div class="lib-title">📚 토픽 라이브러리</div>
+    <div class="lib-desc">번호를 입력하면<br>오른쪽 칸에 자동 반영</div>
+    <div id="lib-rows"></div>
+    <div class="lib-hint">오늘 토픽 / 리뷰 칸에<br>숫자만 입력하세요<br>예) <b>3</b> → 3번 토픽명</div>
+  </div>
+
+  <div class="profile-panel" id="profile-panel">
+    <div class="empty-state">
+      <span class="icon">👤</span>
+      <span>왼쪽에서 학생을 선택하거나 추가하세요</span>
+    </div>
+  </div>
+</div>
+
+<!-- 과정 추가 모달 -->
+<div class="modal-overlay" id="modal-course">
+  <div class="modal">
+    <h3>📚 과정 추가</h3>
+    <input id="modal-course-input" placeholder="예: AL반, IH반, 초급반..." maxlength="20">
+    <div class="modal-btns">
+      <button class="mbtn mbtn-cancel" onclick="closeModal('modal-course')">취소</button>
+      <button class="mbtn mbtn-ok" onclick="confirmAddCourse()">추가</button>
+    </div>
+  </div>
+</div>
+
+<!-- 학생 추가 모달 -->
+<div class="modal-overlay" id="modal-student">
+  <div class="modal">
+    <h3>👤 학생 추가</h3>
+    <input id="modal-student-input" placeholder="학생 이름 입력" maxlength="20">
+    <div class="modal-btns">
+      <button class="mbtn mbtn-cancel" onclick="closeModal('modal-student')">취소</button>
+      <button class="mbtn mbtn-ok" onclick="confirmAddStudent()">추가</button>
+    </div>
+  </div>
+</div>
+
+<!-- 과정 삭제 확인 모달 -->
+<div class="modal-overlay" id="modal-del-course">
+  <div class="modal">
+    <h3 id="modal-del-course-title">과정 삭제</h3>
+    <p style="font-size:13px;color:#666;margin-bottom:16px;">이 과정과 모든 학생 데이터가 삭제됩니다. 계속할까요?</p>
+    <div class="modal-btns">
+      <button class="mbtn mbtn-cancel" onclick="closeModal('modal-del-course')">취소</button>
+      <button class="mbtn mbtn-del" onclick="confirmDelCourse()">삭제</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+//  상수
+// ═══════════════════════════════════════════
+const YEAR = 2026;
+const COL_ORDER = ['일','월','화','수','목','금','토'];
+const DOW_TO_COL = [0,1,2,3,4,5,6];
+const ROWS = ['출석','오늘 토픽','리뷰 1','리뷰 2','리뷰 3','인증'];
+
+const HOLIDAYS = new Set([
+  '2026-01-01','2026-02-17','2026-02-18','2026-02-19',
+  '2026-03-01','2026-05-05','2026-05-25','2026-06-06',
+  '2026-08-15','2026-09-24','2026-09-25','2026-09-26',
+  '2026-10-03','2026-10-09','2026-12-25',
+]);
+
+// ═══════════════════════════════════════════
+//  전체 데이터 구조
+//  db = {
+//    courses: [ { id, name, students: [ { id, name, profile } ] } ]
+//  }
+//  profile = { month, name, goalShort, goalMid, goalLong,
+//              photo(base64), attendance, topics, studyCert, percentMark }
+// ═══════════════════════════════════════════
+// 토픽 라이브러리: 월별 12칸 (1~12월 × 12개 슬롯)
+// topicLib[월][인덱스0~11]
+function makeMonthLib(){ return Array(12).fill(''); }
+let topicLib = {};
+for(let m=1;m<=12;m++) topicLib[m] = makeMonthLib();
+
+let db = {
+  courses: [
+    { id:'c1', name:'AL반', students:[] },
+    { id:'c2', name:'IH반', students:[] },
+  ]
+};
+
+let activeCourseId  = db.courses[0].id;
+let activeStudentId = null;
+let pendingDelCourse = null;
+
+// ═══════════════════════════════════════════
+//  헬퍼
+// ═══════════════════════════════════════════
+function uid() { return '_' + Math.random().toString(36).slice(2,9); }
+function getCourse(id) { return db.courses.find(c=>c.id===id); }
+function getStudent(cid, sid) { return getCourse(cid)?.students.find(s=>s.id===sid); }
+
+function blankProfile() {
+  return {
+    month:3, name:'', goalShort:'', goalMid:'', goalLong:'',
+    photo:'', attendance:{}, topics:{}, studyCert:{}, percentMark:{}
+  };
+}
+
+function dateStr(y,m,d){
+  return `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+}
+function isRedDay(m,d){
+  const dow = new Date(YEAR,m-1,d).getDay();
+  return dow===0||dow===6||HOLIDAYS.has(dateStr(YEAR,m,d));
+}
+
+// ═══════════════════════════════════════════
+//  과정 탭 렌더
+// ═══════════════════════════════════════════
+function renderCourseTabs() {
+  const bar = document.getElementById('course-tab-bar');
+  // 기존 탭만 제거 (+ 버튼 유지)
+  bar.querySelectorAll('.course-tab').forEach(el=>el.remove());
+  const addBtn = bar.querySelector('.add-course-btn');
+
+  db.courses.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'course-tab' + (c.id===activeCourseId?' active':'');
+    btn.innerHTML = `${c.name} <span class="badge">${c.students.length}</span>`;
+    btn.onclick = () => selectCourse(c.id);
+
+    // 우클릭으로 삭제
+    btn.oncontextmenu = (e) => {
+      e.preventDefault();
+      pendingDelCourse = c.id;
+      document.getElementById('modal-del-course-title').textContent = `"${c.name}" 삭제`;
+      openModal('modal-del-course');
+    };
+    bar.insertBefore(btn, addBtn);
+  });
+}
+
+function selectCourse(cid) {
+  activeCourseId = cid;
+  activeStudentId = null;
+  renderCourseTabs();
+  renderStudentSidebar();
+  showEmptyState();
+}
+
+// ═══════════════════════════════════════════
+//  학생 사이드바 렌더
+// ═══════════════════════════════════════════
+function renderStudentSidebar() {
+  const sb = document.getElementById('student-sidebar');
+  sb.innerHTML = '<div class="sidebar-title">학생 목록</div>';
+
+  const course = getCourse(activeCourseId);
+  if (!course) return;
+
+  course.students.forEach(s => {
+    const btn = document.createElement('button');
+    btn.className = 'student-btn' + (s.id===activeStudentId?' active':'');
+    btn.innerHTML = `<span>${s.name || '(이름 없음)'}</span><span class="del-s" title="삭제">✕</span>`;
+    btn.onclick = () => selectStudent(s.id);
+    btn.querySelector('.del-s').onclick = (e) => {
+      e.stopPropagation();
+      if(confirm(`"${s.name}" 학생을 삭제할까요?`)) {
+        course.students = course.students.filter(x=>x.id!==s.id);
+        if(activeStudentId===s.id){ activeStudentId=null; showEmptyState(); }
+        renderCourseTabs();
+        renderStudentSidebar();
+      }
+    };
+    sb.appendChild(btn);
+  });
+
+  const addBtn = document.createElement('button');
+  addBtn.className = 'add-student-btn';
+  addBtn.textContent = '+ 학생 추가';
+  addBtn.onclick = openAddStudent;
+  sb.appendChild(addBtn);
+}
+
+function selectStudent(sid) {
+  activeStudentId = sid;
+  renderStudentSidebar();
+  renderProfile();
+}
+
+// ═══════════════════════════════════════════
+//  프로필 렌더
+// ═══════════════════════════════════════════
+function showEmptyState() {
+  document.getElementById('profile-panel').innerHTML = `
+    <div class="empty-state">
+      <span class="icon">👤</span>
+      <span>왼쪽에서 학생을 선택하거나 추가하세요</span>
+    </div>`;
+}
+
+function renderProfile() {
+  const student = getStudent(activeCourseId, activeStudentId);
+  if (!student) return showEmptyState();
+  const p = student.profile;
+  const panel = document.getElementById('profile-panel');
+
+  panel.innerHTML = `
+  <div class="page" id="profile-page">
+    <div class="section-title">스피킹짐 개인프로필</div>
+
+    <!-- 프로필 테이블 -->
+    <table class="profile-table">
+      <colgroup>
+        <col style="width:240px"><col style="width:60px">
+        <col style="width:60px"><col>
+      </colgroup>
+      <tr style="height:55px;">
+        <td class="photo-cell" rowspan="4" id="photo-cell-td">
+          <span class="photo-placeholder" id="photo-ph">📷<br>클릭하여<br>업로드</span>
+          <img id="prof-img" src="" alt="프로필" style="display:none;">
+          <input type="file" accept="image/*" onchange="onPhotoUpload(event)">
+        </td>
+        <td class="label-cell">이름</td>
+        <td class="sub-label-cell"></td>
+        <td><input class="editable" id="p-name" placeholder="이름 입력" value="${esc(p.name)}"
+          oninput="saveField('name',this.value);syncStudentName(this.value)"></td>
+      </tr>
+      <tr style="height:55px;">
+        <td class="label-cell" rowspan="3">목표</td>
+        <td class="sub-label-cell">단기</td>
+        <td><input class="editable" id="p-gs" placeholder="단기 목표" value="${esc(p.goalShort)}"
+          oninput="saveField('goalShort',this.value)"></td>
+      </tr>
+      <tr style="height:55px;">
+        <td class="sub-label-cell">중기</td>
+        <td><input class="editable" id="p-gm" placeholder="중기 목표" value="${esc(p.goalMid)}"
+          oninput="saveField('goalMid',this.value)"></td>
+      </tr>
+      <tr style="height:55px;">
+        <td class="sub-label-cell">장기</td>
+        <td><input class="editable" id="p-gl" placeholder="장기 목표" value="${esc(p.goalLong)}"
+          oninput="saveField('goalLong',this.value)"></td>
+      </tr>
+    </table>
+
+    <!-- 달성 퍼센트 -->
+    <div class="percent-section">
+      <div class="percent-title" id="month-title">${p.month}월 달성 퍼센트</div>
+      <div class="controls-bar">
+        <label style="font-weight:bold;">월 선택:</label>
+        <select id="month-select" onchange="onMonthChange(this.value)">
+          ${[1,2,3,4,5,6,7,8,9,10,11,12].map(m=>
+            `<option value="${m}"${m===p.month?' selected':''}>${m}월</option>`
+          ).join('')}
+        </select>
+        <span>달성률: <strong id="pct-display">0%</strong></span>
+      </div>
+      <table class="percent-bar-table">
+        <tr class="num-row"   id="num-row"></tr>
+        <tr class="color-row" id="color-row"></tr>
+      </table>
+    </div>
+
+    <!-- 주차 테이블 -->
+    <div id="weeks-container"></div>
+  </div>`;
+
+  // 라이브러리 월 동기화
+  syncLibMonth(p.month);
+
+  // 사진 복원
+  if (p.photo) {
+    document.getElementById('prof-img').src = p.photo;
+    document.getElementById('prof-img').style.display = 'block';
+    document.getElementById('photo-ph').style.display  = 'none';
+  }
+
+  renderPercentBar();
+  renderWeeks();
+}
+
+function esc(v){ return (v||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;'); }
+
+function saveField(key, val) {
+  const s = getStudent(activeCourseId, activeStudentId);
+  if (s) { s.profile[key] = val; triggerAutoSave(); }
+}
+
+function syncStudentName(val) {
+  const s = getStudent(activeCourseId, activeStudentId);
+  if (s) { s.name = val; renderStudentSidebar(); }
+}
+
+// ═══════════════════════════════════════════
+//  사진
+// ═══════════════════════════════════════════
+function onPhotoUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const s = getStudent(activeCourseId, activeStudentId);
+    if (s) { s.profile.photo = ev.target.result; triggerAutoSave(); }
+    document.getElementById('prof-img').src = ev.target.result;
+    document.getElementById('prof-img').style.display = 'block';
+    document.getElementById('photo-ph').style.display  = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+
+// ═══════════════════════════════════════════
+//  달력
+// ═══════════════════════════════════════════
+function getWeeksOfMonth(year, month) {
+  const dim = new Date(year, month, 0).getDate();
+  const weeks = [];
+  let week = Array(7).fill(null);
+  for (let d=1; d<=dim; d++) {
+    const ci = DOW_TO_COL[new Date(year,month-1,d).getDay()];
+    week[ci] = d;
+    if (ci===6 || d===dim) { weeks.push(week); week=Array(7).fill(null); }
+  }
+  return weeks;
+}
+
+// ═══════════════════════════════════════════
+//  퍼센트 바
+// ═══════════════════════════════════════════
+function renderPercentBar() {
+  const s = getStudent(activeCourseId, activeStudentId);
+  if (!s) return;
+  const p = s.profile;
+  const m = p.month;
+  const dim = new Date(YEAR,m,0).getDate();
+  const nr = document.getElementById('num-row');
+  const cr = document.getElementById('color-row');
+  nr.innerHTML=''; cr.innerHTML='';
+
+  for (let i=1;i<=31;i++) {
+    const nt = document.createElement('td');
+    nt.textContent = i<=dim ? i : '';
+    if (i<=dim && isRedDay(m,i)) nt.classList.add('pct-red');
+    nr.appendChild(nt);
+
+    const ct = document.createElement('td');
+    if (i>dim) { ct.classList.add('day-inactive'); }
+    else {
+      const key=`m${m}-${i}`, val=p.percentMark[key];
+      if(val==='today') ct.classList.add('day-today');
+      else if(val==='yes') ct.classList.add('day-attended');
+      ct.onclick=()=>togglePercent(i);
+    }
+    cr.appendChild(ct);
+  }
+  updatePctDisplay();
+}
+
+function togglePercent(day) {
+  const s = getStudent(activeCourseId, activeStudentId); if(!s)return;
+  const key=`m${s.profile.month}-${day}`, cur=s.profile.percentMark[key];
+  if(!cur) s.profile.percentMark[key]='yes';
+  else if(cur==='yes') s.profile.percentMark[key]='today';
+  else delete s.profile.percentMark[key];
+  renderPercentBar();
+  triggerAutoSave();
+}
+
+function updatePctDisplay() {
+  const s = getStudent(activeCourseId, activeStudentId); if(!s)return;
+  const m=s.profile.month, dim=new Date(YEAR,m,0).getDate();
+  let cnt=0;
+  for(let i=1;i<=dim;i++) if(s.profile.percentMark[`m${m}-${i}`]) cnt++;
+  const el=document.getElementById('pct-display');
+  if(el) el.textContent=Math.round(cnt/dim*100)+'%';
+}
+
+function onMonthChange(val) {
+  const s=getStudent(activeCourseId,activeStudentId); if(!s)return;
+  s.profile.month=parseInt(val);
+  const t=document.getElementById('month-title');
+  if(t) t.textContent=val+'월 달성 퍼센트';
+  renderPercentBar();
+  renderWeeks();
+  syncLibMonth(parseInt(val)); // 라이브러리도 같은 달로
+}
+
+// ═══════════════════════════════════════════
+//  주차 테이블
+// ═══════════════════════════════════════════
+function renderWeeks() {
+  const s=getStudent(activeCourseId,activeStudentId); if(!s)return;
+  const p=s.profile, m=p.month;
+  const container=document.getElementById('weeks-container');
+  if(!container)return;
+  container.innerHTML='';
+  const weeks=getWeeksOfMonth(YEAR,m);
+
+  weeks.forEach((weekArr,wi)=>{
+    const wNum=wi+1, wKey=`m${m}-w${wNum}`;
+    const div=document.createElement('div');
+    div.className='week-section';
+
+    let html=`<table class="week-table"><colgroup>
+      <col style="width:28px"><col style="width:72px">
+      ${COL_ORDER.map(()=>'<col>').join('')}
+    </colgroup><tr>
+      <td class="week-label" rowspan="${ROWS.length+1}">${wNum}주차</td>
+      <td class="row-label" style="background:#d9d9d9;"></td>`;
+
+    COL_ORDER.forEach((col,ci)=>{
+      const date=weekArr[ci];
+      const red=date&&isRedDay(m,date);
+      if(date){
+        html+=`<td class="day-header${red?' red-day':''}">
+          <span class="dn">${col}</span><span class="dd">(${date}일)</span></td>`;
+      } else {
+        html+=`<td class="day-header no-class">
+          <span class="dn">${col}</span><span class="dd"></span></td>`;
+      }
+    });
+    html+=`</tr>`;
+
+    ROWS.forEach(row=>{
+      html+=`<tr><td class="row-label">${row}</td>`;
+      COL_ORDER.forEach((col,ci)=>{
+        const date=weekArr[ci];
+        const ck=`${wKey}-${col}${date??''}`;
+        const tk=`${wKey}-${col}${date??''}-${row}`;
+        const noDay=!date;
+
+        if(row==='출석'){
+          if(noDay){ html+=`<td class="attend-cell no-class"></td>`; }
+          else {
+            const att=p.attendance[ck]||false;
+            html+=`<td class="attend-cell${att?' att-yes':''}"
+              onclick="toggleAttend('${ck}')" data-ak="${ck}"></td>`;
+          }
+        } else if(row==='인증'){
+          if(noDay){ html+=`<td class="cert-cell no-class"></td>`; }
+          else {
+            const cert=p.studyCert[ck]||false;
+            html+=`<td class="cert-cell${cert?' cert-yes':''}"
+              onclick="toggleCert('${ck}')" data-ck="${ck}"></td>`;
+          }
+        } else {
+          const val=(p.topics[tk]||'').replace(/"/g,'&quot;');
+          if(noDay){
+            html+=`<td class="no-class"><input class="topic-input" disabled value="${val}"></td>`;
+          } else {
+            html+=`<td><input class="topic-input" value="${val}"
+              onchange="saveTopic('${tk}',this.value)"
+              data-tk="${tk}"></td>`;
+          }
+        }
+      });
+      html+=`</tr>`;
+    });
+    html+=`</table>`;
+    div.innerHTML=html;
+    container.appendChild(div);
+  });
+}
+
+function toggleAttend(ck){
+  const s=getStudent(activeCourseId,activeStudentId); if(!s)return;
+  s.profile.attendance[ck]=!s.profile.attendance[ck];
+  const el=document.querySelector(`[data-ak="${ck}"]`);
+  if(el) el.classList.toggle('att-yes',s.profile.attendance[ck]);
+  triggerAutoSave();
+}
+function toggleCert(ck){
+  const s=getStudent(activeCourseId,activeStudentId); if(!s)return;
+  s.profile.studyCert[ck]=!s.profile.studyCert[ck];
+  const el=document.querySelector(`[data-ck="${ck}"]`);
+  if(el) el.classList.toggle('cert-yes',s.profile.studyCert[ck]);
+  triggerAutoSave();
+}
+function saveTopic(tk, rawVal){
+  const s=getStudent(activeCourseId,activeStudentId); if(!s)return;
+  const resolved = resolveTopicInput(rawVal, s.profile.month);
+  s.profile.topics[tk] = resolved;
+  const el = document.querySelector(`[data-tk="${tk}"]`);
+  if(el && el.value !== resolved) el.value = resolved;
+  triggerAutoSave();
+}
+
+// 입력값 해석: "3.1" → 3월 1번, "5" → 현재월 5번, 그 외 → 그대로
+function resolveTopicInput(raw, currentMonth){
+  const trimmed = raw.trim();
+  // m.n 패턴 (예: 3.1, 12.7)
+  const crossMatch = trimmed.match(/^(\d{1,2})\.(\d{1,2})$/);
+  if(crossMatch){
+    const m=parseInt(crossMatch[1]), n=parseInt(crossMatch[2]);
+    if(m>=1&&m<=12&&n>=1&&n<=12){
+      const val = topicLib[m]?.[n-1] || '';
+      return val || trimmed; // 비어있으면 원래 입력값 유지
+    }
+  }
+  // 숫자만 (현재 월)
+  const numMatch = trimmed.match(/^(\d{1,2})$/);
+  if(numMatch){
+    const n=parseInt(numMatch[1]);
+    if(n>=1&&n<=12){
+      const val = topicLib[currentMonth]?.[n-1] || '';
+      return val || trimmed;
+    }
+  }
+  return raw;
+}
+
+// ─── 토픽 라이브러리 렌더 ───────────────────────────
+let libActiveMonth = 3; // 라이브러리에서 현재 보고있는 월
+
+function renderLibrary(targetMonth){
+  if(targetMonth !== undefined) libActiveMonth = targetMonth;
+  const container = document.getElementById('lib-rows');
+  if(!container) return;
+
+  // 월 탭 버튼
+  let html = `<div class="lib-month-tabs">`;
+  for(let m=1;m<=12;m++){
+    const active = m===libActiveMonth ? ' lib-tab-active' : '';
+    const hasData = topicLib[m].some(v=>v.trim());
+    const dot = hasData ? ' <span class="lib-dot">●</span>' : '';
+    html += `<button class="lib-tab${active}" onclick="renderLibrary(${m})">${m}월${dot}</button>`;
+  }
+  html += `</div><div class="lib-rows-inner">`;
+
+  if(!topicLib[libActiveMonth]) topicLib[libActiveMonth] = makeMonthLib();
+  for(let i=0;i<12;i++){
+    html += `<div class="lib-row">
+      <div class="lib-num">${i+1}</div>
+      <input class="lib-input" placeholder="토픽 ${i+1}"
+        value="${esc(topicLib[libActiveMonth][i])}"
+        oninput="topicLib[${libActiveMonth}][${i}]=this.value;triggerAutoSave()">
+    </div>`;
+  }
+  html += `</div>`;
+  container.innerHTML = html;
+}
+
+// 학생 월 변경 시 라이브러리도 같은 달로 동기화
+function syncLibMonth(m){ renderLibrary(m); }
+
+// ═══════════════════════════════════════════
+//  과정/학생 추가·삭제 모달
+// ═══════════════════════════════════════════
+function openModal(id){ document.getElementById(id).classList.add('show'); }
+function closeModal(id){ document.getElementById(id).classList.remove('show'); }
+
+function openAddCourse(){
+  document.getElementById('modal-course-input').value='';
+  openModal('modal-course');
+  setTimeout(()=>document.getElementById('modal-course-input').focus(),100);
+}
+function confirmAddCourse(){
+  const name=document.getElementById('modal-course-input').value.trim();
+  if(!name)return;
+  const c={id:uid(), name, students:[]};
+  db.courses.push(c);
+  closeModal('modal-course');
+  selectCourse(c.id);
+  triggerAutoSave();
+}
+
+function openAddStudent(){
+  document.getElementById('modal-student-input').value='';
+  openModal('modal-student');
+  setTimeout(()=>document.getElementById('modal-student-input').focus(),100);
+}
+function confirmAddStudent(){
+  const name=document.getElementById('modal-student-input').value.trim();
+  if(!name)return;
+  const course=getCourse(activeCourseId); if(!course)return;
+  const s={id:uid(), name, profile:{...blankProfile(), name}};
+  course.students.push(s);
+  closeModal('modal-student');
+  renderCourseTabs();
+  renderStudentSidebar();
+  selectStudent(s.id);
+  triggerAutoSave();
+}
+
+function confirmDelCourse(){
+  if(!pendingDelCourse)return;
+  db.courses=db.courses.filter(c=>c.id!==pendingDelCourse);
+  if(activeCourseId===pendingDelCourse){
+    activeCourseId=db.courses[0]?.id||null;
+    activeStudentId=null;
+  }
+  pendingDelCourse=null;
+  closeModal('modal-del-course');
+  renderCourseTabs();
+  renderStudentSidebar();
+  showEmptyState();
+}
+
+// 모달 배경 클릭 시 닫기
+document.querySelectorAll('.modal-overlay').forEach(el=>{
+  el.addEventListener('click', e=>{ if(e.target===el) el.classList.remove('show'); });
+});
+// Enter 키로 확인
+document.getElementById('modal-course-input').addEventListener('keydown',e=>{ if(e.key==='Enter')confirmAddCourse(); });
+document.getElementById('modal-student-input').addEventListener('keydown',e=>{ if(e.key==='Enter')confirmAddStudent(); });
+
+// ═══════════════════════════════════════════
+//  전체 저장 / 불러오기
+// ═══════════════════════════════════════════
+// ── 파일 핸들 (File System Access API) ──────────────
+let fileHandle = null;      // 현재 열린/저장된 파일 핸들
+let saveFolder = null;      // 저장 폴더 핸들
+const FILENAME = 'speaking_gym_data.json';
+const FS_SUPPORTED = ('showSaveFilePicker' in window);
+
+function getPayload(){
+  return JSON.stringify({ db, topicLib }, null, 2);
+}
+
+// 저장 로그 기록
+function appendLog(action, filename){
+  const now = new Date();
+  const ts = now.toLocaleString('ko-KR');
+  const logEntry = { time: ts, action, filename };
+  if(!db._logs) db._logs = [];
+  db._logs.unshift(logEntry);
+  if(db._logs.length > 50) db._logs = db._logs.slice(0,50);
+  renderSaveLog();
+  const el = document.getElementById('file-status');
+  if(el && fileHandle) el.textContent = '📄 ' + fileHandle.name;
+}
+
+function renderSaveLog(){
+  const el = document.getElementById('save-log');
+  if(!el) return;
+  if(!db._logs || db._logs.length===0){
+    el.innerHTML = '<span style="color:#aaa;font-size:11px;">저장 기록 없음</span>';
+    return;
+  }
+  el.innerHTML = db._logs.slice(0,8).map(l=>
+    `<div class="log-row"><span class="log-time">${l.time}</span><span class="log-act ${l.action==='저장'?'log-save':'log-load'}">${l.action}</span></div>`
+  ).join('');
+}
+
+// ── 저장 (File System Access API 우선, 폴백은 다운로드) ──
+async function saveAll(){
+  const payload = getPayload();
+  const blob = new Blob([payload], {type:'application/json'});
+
+  if(FS_SUPPORTED){
+    try {
+      // 이미 핸들이 있으면 바로 덮어쓰기
+      if(!fileHandle){
+        fileHandle = await window.showSaveFilePicker({
+          suggestedName: FILENAME,
+          types:[{ description:'JSON', accept:{'application/json':['.json']} }]
+        });
+      }
+      const writable = await fileHandle.createWritable();
+      await writable.write(blob);
+      await writable.close();
+      const fname = fileHandle.name;
+      appendLog('저장', fname);
+      showToast(`✅ 저장 완료: ${fname}`);
+      return;
+    } catch(e){
+      if(e.name==='AbortError') return; // 사용자 취소
+      // 권한 만료 등 → 핸들 초기화 후 재시도
+      fileHandle = null;
+      await saveAll();
+      return;
+    }
+  }
+
+  // 폴백: 일반 다운로드
+  const a = Object.assign(document.createElement('a'),{
+    href: URL.createObjectURL(blob),
+    download: FILENAME
+  });
+  a.click(); URL.revokeObjectURL(a.href);
+  appendLog('저장(다운로드)', FILENAME);
+  showToast('💾 다운로드 폴더에 저장됨');
+}
+
+// ── 불러오기 ──────────────────────────────────────────
+async function loadAll(){
+  if(FS_SUPPORTED){
+    try {
+      const [handle] = await window.showOpenFilePicker({
+        types:[{ description:'JSON', accept:{'application/json':['.json']} }]
+      });
+      fileHandle = handle; // 불러온 파일을 이후 저장 대상으로 설정
+      const file = await handle.getFile();
+      const text = await file.text();
+      applyLoadedData(text, file.name);
+      return;
+    } catch(e){
+      if(e.name==='AbortError') return;
+    }
+  }
+  // 폴백
+  const input = Object.assign(document.createElement('input'),{type:'file',accept:'.json'});
+  input.onchange = e => {
+    const reader = new FileReader();
+    reader.onload = ev => applyLoadedData(ev.target.result, e.target.files[0].name);
+    reader.readAsText(e.target.files[0]);
+  };
+  input.click();
+}
+
+function applyLoadedData(text, fname){
+  try {
+    const parsed = JSON.parse(text);
+    if(parsed.courses){ db=parsed; }
+    else { db=parsed.db||db; topicLib=parsed.topicLib||topicLib; }
+    // 로그는 db에 포함되어 같이 불러와짐
+    activeCourseId=db.courses[0]?.id||null;
+    activeStudentId=null;
+    renderCourseTabs();
+    renderStudentSidebar();
+    showEmptyState();
+    renderLibrary();
+    appendLog('불러오기', fname);
+    autoSave();
+    updateAutoSaveStatus();
+    showToast(`📂 불러오기 완료: ${fname}`);
+  } catch { alert('파일 불러오기 오류'); }
+}
+
+// ── 토스트 메시지 ─────────────────────────────────────
+function showToast(msg){
+  let t = document.getElementById('toast');
+  if(!t){
+    t = document.createElement('div');
+    t.id = 'toast';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.className = 'toast show';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(()=>t.className='toast', 2500);
+}
+
+// ═══════════════════════════════════════════
+//  초기 렌더
+// ═══════════════════════════════════════════
+// ── localStorage 자동저장 ────────────────────────────
+const LS_KEY = 'speaking_gym_autosave';
+
+function autoSave(){
+  try {
+    const payload = JSON.stringify({ db, topicLib });
+    localStorage.setItem(LS_KEY, payload);
+  } catch(e) { /* 용량 초과 등 무시 */ }
+}
+
+function autoLoad(){
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if(!raw) return false;
+    const parsed = JSON.parse(raw);
+    if(parsed.courses){ db = parsed; }
+    else { db = parsed.db || db; topicLib = parsed.topicLib || topicLib; }
+    return true;
+  } catch(e) { return false; }
+}
+
+// 데이터 변경 시 자동저장 트리거 (debounce 1초)
+let _autoSaveTimer = null;
+function triggerAutoSave(){
+  clearTimeout(_autoSaveTimer);
+  _autoSaveTimer = setTimeout(()=>{
+    autoSave();
+    updateAutoSaveStatus();
+  }, 1000);
+}
+
+function updateAutoSaveStatus(){
+  const el = document.getElementById('autosave-status');
+  if(!el) return;
+  const now = new Date();
+  const t = now.toLocaleTimeString('ko-KR', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+  el.textContent = '자동저장: ' + t;
+}
+
+function clearAutoSave(){
+  if(!confirm('자동저장 데이터를 초기화할까요? (파일로 저장된 데이터는 유지됩니다)')) return;
+  localStorage.removeItem(LS_KEY);
+  db = { courses:[{id:'c1',name:'AL반',students:[]},{id:'c2',name:'IH반',students:[]}] };
+  for(let m=1;m<=12;m++) topicLib[m] = makeMonthLib();
+  activeCourseId = db.courses[0].id;
+  activeStudentId = null;
+  fileHandle = null;
+  renderCourseTabs();
+  renderStudentSidebar();
+  renderLibrary();
+  renderSaveLog();
+  showEmptyState();
+  document.getElementById('autosave-status').textContent = '';
+  document.getElementById('file-status').textContent = '';
+  showToast('🗑️ 초기화 완료');
+}
+
+// 시작 시 복원
+const restored = autoLoad();
+renderCourseTabs();
+renderStudentSidebar();
+renderLibrary();
+renderSaveLog();
+
+if(restored){
+  showToast('🔄 마지막 작업 내용을 자동 복원했습니다');
+  updateAutoSaveStatus();
+}
+
+// File System Access API 지원 여부 안내
+if(!FS_SUPPORTED){
+  const notice = document.createElement('div');
+  notice.className = 'fs-notice';
+  notice.textContent = '⚠️ 이 브라우저는 직접 저장 미지원 (다운로드 폴더로 저장됩니다)';
+  document.querySelector('.header-btns').appendChild(notice);
+}
+
+// 저장 시 파일명 헤더에 표시 업데이트
+const _origShowToast = showToast;
+function updateFileStatus(){
+  const el = document.getElementById('file-status');
+  if(el && fileHandle) el.textContent = '📄 ' + fileHandle.name;
+}
+</script>
+</body>
+</html>
